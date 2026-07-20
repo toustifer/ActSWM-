@@ -1,169 +1,145 @@
-# ActsWM
+# ActSWM
 
-这是一个用于训练、评估和仿真推理 Minecraft Action-sensitive World Model 的开源仓库。
+**Action-Sensitive World Models for Long-Horizon Planning in Open-World Games**
 
-当前仓库包含：
+ActSWM is a lightweight latent world model for action-conditioned prediction and planning in open-world game environments. It builds on a JEPA-style latent prediction backbone and adds rollout-level objectives that keep predicted futures sensitive to the candidate action sequence. The goal is to make planning compare action consequences, rather than only matching likely future states.
 
-- 训练入口
-- 模型代码
-- 数据集加载与预处理
-- 一份默认训练配置
-- drift 评估代码
-- 仿真环境推理代码
-- 训练环境与仿真/测试环境配置
+<p align="center">
+  <img src="assets/actswm_overview.png" width="95%" alt="ActSWM overview">
+</p>
 
-## 目录结构
+## Highlights
 
-- `train/train.py`：训练入口
-- `train/config/train.yaml`：默认训练配置
-- `train/config/data/minecraft.yaml`：数据集配置
-- `data/build.py`：数据集构建、预处理、数据切分、DataLoader
-- `data/steve1_dataset.py`：保留的 STEVE-1 数据集实现
-- `model/build.py`：模型与优化器构建
-- `model/jepa.py`：JEPA world model 封装
-- `model/module.py`：predictor、IDM 和相关模块
-- `model/utils.py`：训练中用到的 callback、预处理和工具函数
-- `eval/eval.py`：drift 评估入口
-- `inference/inference.py`：CEM 规划演示入口
-- `envs/training.yml`：训练环境
-- `envs/simulation.yml`：仿真/测试环境
+- **Action-sensitive latent dynamics.** ActSWM trains latent rollouts to remain distinguishable under different future action sequences.
+- **Multi-step rollout training.** The model is trained under autoregressive rollout conditions to reduce long-horizon compounding error.
+- **Fixed inverse-dynamics readout.** A randomly initialized, parameter-frozen inverse-dynamics module regularizes latent transitions to preserve action-discriminative information.
+- **Planning and action recovery.** The repository includes training, step-drift evaluation, CEM planning, and offline local action-recovery evaluation code.
 
-## 环境准备
+## Repository Structure
 
-本项目使用 Python 3.10。
+```text
+ActsWM/
+├── data/                    # Dataset construction and loading
+├── envs/                    # Conda environment files
+├── eval/                    # Step-drift / rollout evaluation
+├── inference/               # CEM planning demo
+├── model/                   # JEPA world model, predictor, IDM, utilities
+├── paper_package/           # Offline local action-recovery evaluation
+├── train/                   # Training entry point and configs
+├── assets/                  # Public README assets
+├── LICENSE
+└── README.md
+```
 
-### 1. 创建训练环境
+Key files:
+
+- `train/train.py`: training entry point
+- `train/config/train.yaml`: default ActSWM training configuration
+- `train/config/data/minecraft.yaml`: dataset configuration
+- `model/module.py`: predictor, action encoder, inverse-dynamics module, and loss-related modules
+- `model/jepa.py`: JEPA world-model wrapper
+- `eval/eval.py`: step-drift rollout evaluation
+- `inference/inference.py`: CEM planning entry point
+- `paper_package/cem_eval.py`: offline local action-recovery evaluation
+
+## Installation
+
+The project uses Python 3.10. We provide separate environments for training and simulation/evaluation.
+
+Create the training environment:
 
 ```bash
 conda env create -n actswm-train -f envs/training.yml
 conda activate actswm-train
 ```
 
-### 2. 创建仿真/测试环境
+Create the simulation environment:
 
 ```bash
 conda env create -n actswm-sim -f envs/simulation.yml
 conda activate actswm-sim
 ```
 
-如果希望使用别的环境名，可以把命令中的 `actswm-train` 或 `actswm-sim` 替换成自己的名字。
+If you use custom environment names, replace `actswm-train` and `actswm-sim` with your preferred names.
 
-## 如何启动训练
+## Data
 
-在仓库根目录执行：
-
-```bash
-python train/train.py trainer.devices=1
-```
-
-训练默认读取的配置文件是：
-
-```text
-train/config/train.yaml
-```
-
-常用覆盖参数示例：
-
-```bash
-python train/train.py trainer.devices=1 trainer.precision=32-true
-python train/train.py trainer.devices=1 subdir=my_run_name
-python train/train.py trainer.devices=1 loader.batch_size=16
-```
-
-### 服务器小数据试跑
-
-在服务器 `/root/autodl-tmp/ActsWM` 中，推荐先用最小的 `training_data3.h5` 做一次短训练，确认 loss、梯度、checkpoint 和 TensorBoard 都正常。
-
-```bash
-cd /root/autodl-tmp/ActsWM
-conda activate lewm
-
-python train/train.py \
-  data.dataset.cache_dir=/root/autodl-tmp \
-  data.dataset.name=training_data3 \
-  subdir=small_training_data3_fix_v1 \
-  trainer.devices=1 \
-  trainer.accelerator=gpu \
-  trainer.strategy=auto \
-  trainer.max_steps=2000 \
-  trainer.checkpoint_every_steps=500 \
-  num_sanity_val_steps=0 \
-  action_eval_every_steps=200 \
-  loader.batch_size=8 \
-  tensorboard.enabled=true
-```
-
-如果只想做 smoke test，`trainer.max_steps=2` 可以完整跑过两个 batch。不要用 `trainer.max_steps=1`，当前 cosine scheduler 在 1 step 情况下会出现除零，这不是模型代码问题。
-
-`early_stopping` 默认不启用；如果手动设置 `early_stopping.enabled=true`，需要同时确认 `early_stopping.monitor` 对应的 metric 会被训练或验证循环实际记录。
-
-### 查看 TensorBoard
-
-训练配置默认把 TensorBoard 写到：
-
-```text
-./run/tensorboard/${output_model_name}/${subdir}
-```
-
-在服务器上启动：
-
-```bash
-cd /root/autodl-tmp/ActsWM
-conda activate lewm
-tensorboard --logdir ./run/tensorboard --host 0.0.0.0 --port 6006
-```
-
-如果需要从本地浏览器查看，可以在本地开 SSH tunnel：
-
-```bash
-ssh -p 25136 -L 6006:127.0.0.1:6006 root@connect.westc.seetacloud.com
-```
-
-然后打开：
-
-```text
-http://127.0.0.1:6006
-```
-
-## 训练输出
-
-训练输出默认保存在：
-
-```text
-./runs/${output_model_name}/${subdir}
-```
-
-典型输出包括：
-
-- `config.yaml`
-- `split_meta.json`
-- `split_indices.pt`
-- `last.ckpt`
-- 按 step 保存的 checkpoint
-
-## 数据集说明
-
-默认数据配置位于：
+The default data configuration is stored in:
 
 ```text
 train/config/data/minecraft.yaml
 ```
 
-如果你的数据路径与当前配置不同，需要修改这里的内容，尤其是：
+The loader expects an HDF5-style dataset with at least:
 
-- `dataset.cache_dir`
-- 数据文件命名和对应配置
+- `pixels`: RGB observations
+- `action`: environment actions
 
-例如：
+Set the dataset root and dataset name through Hydra overrides:
 
-```yaml
-dataset:
-  cache_dir: /path/to/dataset_root
+```bash
+python train/train.py \
+  data.dataset.cache_dir=/path/to/dataset_root \
+  data.dataset.name=your_dataset_name
 ```
 
-## 评估
+For new datasets, update `train/config/data/minecraft.yaml` or provide an additional Hydra data config.
 
-drift 评估入口：
+## Training
+
+Run ActSWM training from the repository root:
+
+```bash
+python train/train.py trainer.devices=1
+```
+
+Common overrides:
+
+```bash
+python train/train.py trainer.devices=1 trainer.precision=32-true
+python train/train.py trainer.devices=1 subdir=my_run
+python train/train.py trainer.devices=1 loader.batch_size=16
+python train/train.py trainer.devices=1 trainer.max_steps=2000
+```
+
+The default training configuration uses:
+
+- ViT-tiny encoder
+- 32-frame latent context
+- 12-step rollout training
+- SIGReg latent regularization
+- action-sensitivity hinge loss
+- fixed inverse-dynamics readout loss
+
+Training outputs are written to:
+
+```text
+./runs/${output_model_name}/${subdir}
+```
+
+Typical outputs include:
+
+- `config.yaml`
+- `split_meta.json`
+- `split_indices.pt`
+- `last.ckpt`
+- step checkpoints
+
+TensorBoard logs are written to:
+
+```text
+./run/tensorboard/${output_model_name}/${subdir}
+```
+
+Start TensorBoard with:
+
+```bash
+tensorboard --logdir ./run/tensorboard --host 0.0.0.0 --port 6006
+```
+
+## Step-Drift Evaluation
+
+Step-drift evaluates whether long-horizon rollouts remain both accurate and action-sensitive. The evaluator compares rollouts conditioned on ground-truth future actions against rollouts conditioned on zero future actions.
 
 ```bash
 python eval/eval.py \
@@ -175,9 +151,15 @@ python eval/eval.py \
   --frameskip 4
 ```
 
-## 仿真推理
+The key outputs are:
 
-CEM 规划演示入口：
+- cosine similarity under ground-truth actions
+- cosine similarity under zero actions
+- action gap between the two rollouts
+
+## CEM Planning
+
+The planning entry point rolls out the world model under candidate action sequences and uses CEM to select actions.
 
 ```bash
 python inference/inference.py \
@@ -187,54 +169,77 @@ python inference/inference.py \
   --output-dir /path/to/inference_output
 ```
 
-如果你的仿真环境依赖 MineStudio 或 Minecraft 运行时，请先按本地环境要求安装并设置相关环境变量。
+Supported task names and runtime requirements depend on the installed Minecraft / MineStudio environment. Make sure the simulation environment is configured before running closed-loop planning.
 
-## 许可证
+## Offline Local Action Recovery
 
-本仓库使用 `MIT License`。
+The offline evaluator tests whether learned latent transitions support recovering actions from local video windows. It searches over candidate action sequences with CEM and compares recovered actions with ground-truth labels.
 
-仓库根目录已包含：
+```bash
+python paper_package/cem_eval.py \
+  --ckpt /path/to/model.ckpt \
+  --h5 /path/to/video_actions.h5 \
+  --output /path/to/results.json \
+  --model actswm \
+  --device cuda \
+  --num-episodes 15 \
+  --horizon 16 \
+  --history-size 2 \
+  --goal-offset 32
+```
 
-- `LICENSE`
+The script reports:
 
-## 实验结果
+- CEM latent recovery cost
+- random-action baseline cost
+- ground-truth action cost
+- action gap
+- key-level action accuracy
 
-### 实验一：长程预测（Step Drift）
+## Configuration Notes
 
-我们在 Minecraft 数据集上评估了不同配置下世界模型的 32 步 rollout 累积误差。
+The default ActSWM objective combines:
 
-![Step Drift Comparison](assets/step_drift_two_panel.png)
+```text
+L = L_pred + lambda_sig L_sig + lambda_hinge L_hinge + lambda_idm L_idm
+```
 
-- **(a) 预测质量随 Rollout 深度变化**：我们的方法（Ours）在 32 步时仍保持高余弦相似度（>0.92），而基线模型在第 2 步即显著下降。
-- **(b) GT vs Zero-Action 预测（第 31 步）**：我们的模型在给定真实动作时预测准确，在给定零动作时预测显著变差（Δ=0.760），证明模型对动作信号敏感。其他模型两者相近，说明它们忽略了动作。
+where:
 
+- `L_pred` is the multi-step latent rollout prediction loss.
+- `L_sig` is SIGReg latent regularization.
+- `L_hinge` separates ground-truth-action and zero-action rollouts.
+- `L_idm` is computed with a fixed inverse-dynamics readout and backpropagates through latent states into the world model.
 
-### 实验二：规划实验（Planning）
+The main loss weights are configured in `train/config/train.yaml`.
 
-我们在 3 个 Minecraft 任务上评估了规划成功率（history size=3）：
+## Reproducibility
 
-![Planning Results](assets/planning_results.png)
+The repository includes:
 
-| 任务 | LeWM (基线) | ActsWM (Ours) | 提升 |
-|------|---------------|----------------|------|
-| Place Torch | 0.95 | **1.00** | +5.3% |
-| Mine Stone | 0.50 | **0.95** | +90% |
-| Build Pillar | 0.55 | **0.85** | +54.5% |
+- model and optimizer construction
+- dataset loading and preprocessing
+- default training configuration
+- step-drift evaluation
+- CEM planning entry point
+- offline action-recovery evaluation
+- environment specifications
 
+Random seeds and core hyperparameters are specified in the Hydra configs. For exact reproduction, use the released checkpoints, datasets, and command-line overrides associated with each experiment.
 
-## 说明
+## Citation
 
-- 这个仓库只保留一套默认训练配置，不再保留原始项目中的多实验配置。
-- 当前训练逻辑仍然沿用原始项目中的 rollout training 与 IDM loss 设计。
+If you find this repository useful, please cite:
 
-## 本次修复的问题
+```bibtex
+@article{actswm2027,
+  title   = {ActSWM: Action-Sensitive World Models for Long-Horizon Planning in Open-World Games},
+  author  = {Anonymous Authors},
+  journal = {Under Review},
+  year    = {2027}
+}
+```
 
-开源拆分版中，模型训练可能退化为对动作不敏感：给定 GT action 和 zero action 时，rollout latent 很接近。主要原因是：
+## License
 
-- `loss.idm.stop_grad=true` 的语义没有完全落实。IDM 虽然没有进入 optimizer，但参数仍然 `requires_grad=True`，和“冻结 IDM，用 IDM loss 逼 latent transition 携带动作信息”的设计不一致。现在 deterministic IDM 在 stop-grad 模式下会显式 `requires_grad_(False)`。
-- 原来的 IDM loss 主要作用在 encoder 从真实图像得到的 GT latent transition 上；`idm_loss_on_pred` 只是记录日志，没有进入总 loss。这样 predictor 仍然可以学到 action-insensitive rollout。现在 rollout-predicted latent transition 的 IDM loss 会按 `loss.idm.pred_weight` 加入总 loss，默认 `1.0`。
-- action-effect 的 zero-action 分支原来把 history action 也置零，比较信号混杂。现在 zero 分支保留相同 observed history，只把 future action 置零，使训练和评估都对应“同一历史下换动作”的 action sensitivity。
-- 服务器上的 HDF5 action 是 `uint8`，normalizer 需要先转成 float 再计算均值和方差，否则会在 `mean()` 处崩溃。
-- `training-fixes` 分支曾默认启用 EarlyStopping，但监控的 `validate/pred_loss_epoch` 没有被当前训练循环记录，会在 epoch end 抛错。现在 EarlyStopping 默认关闭，只有配置 `early_stopping.enabled=true` 时才启用。
-
-已在服务器 `lewm` conda 环境的 `training-fixes` 分支中用 `training_data3.h5` 做过 smoke test：`trainer.max_steps=2` 能完整跑完两个 batch，forward/backward、梯度和 checkpoint 都正常。
+This project is released under the MIT License. See [LICENSE](LICENSE) for details.
