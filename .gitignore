@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.pyo
+*.ckpt
+runs/
+outputs/
+tensorboard/
+minecraft
+*.json
+cs2_data_pipeline/

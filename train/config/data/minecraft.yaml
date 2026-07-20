@@ -1,0 +1,12 @@
+dataset:
+  # TESS-aligned subtrajectory: STEVE/VPT raw env step is 50ms, so frameskip=4 gives 200ms per LeWM step.
+  # Use a generous default (44 = hs32 + max_rollout12). Single-step configs can override down.
+  num_steps: 44
+  frameskip: 4
+  name: apex_s3
+  cache_dir: /home/ketih/splits/
+  keys_to_load:
+    - pixels
+    - action
+  keys_to_cache:
+    - action
