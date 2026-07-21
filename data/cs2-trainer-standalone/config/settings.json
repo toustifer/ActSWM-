@@ -1,0 +1,14 @@
+{
+  "cs2_path": "D:\\Program Files (x86)\\Steam\\steamapps\\common\\Counter-Strike Global Offensive\\game\\bin\\win64\\cs2.exe",
+  "hlae_path": "D:\\myprogram\\cs2-trainer-standalone\\cs2-trainer-standalone\\deps\\hlae\\HLAE.exe",
+  "ffmpeg_path": "D:\\myprogram\\cs2-trainer-standalone\\cs2-trainer-standalone\\deps\\ffmpeg\\ffmpeg.exe",
+  "demo_folder": "H:\\cs2-training-data\\demos",
+  "output_folder": "H:\\cs2-training-data\\output",
+  "recording": {
+    "framerate": 25,
+    "width": 640,
+    "height": 480,
+    "before_kill_seconds": 5,
+    "after_kill_seconds": 2
+  }
+}

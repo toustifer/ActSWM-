@@ -1,0 +1,16 @@
+/.gocache/
+/.gomodcache/
+/deps/
+/output/
+/gui/frontend/node_modules/
+/gui/build/
+*.exe
+*.bak
+*.bak2
+*.manual_backup
+*.vdm
+*.json.old
+/demos/
+/gui/
+*.bak
+*.v4bak

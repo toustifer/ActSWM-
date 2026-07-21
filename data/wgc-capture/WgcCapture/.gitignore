@@ -1,0 +1,9 @@
+bin/
+obj/
+*.mp4
+*.bin
+*.raw
+*.log
+*.txt
+wgc_bridge.cpp
+build_bridge.bat

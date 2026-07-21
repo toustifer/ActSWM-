@@ -1,0 +1,113 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" modified="2026-07-03" agent="Claude Code">
+  <diagram id="b6b4c9af462b49ca9a14b969" name="CS2 Data Pipeline">
+    <mxGraphModel dx="0" dy="0" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="1000" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="6412cef49731410abc0f9b2f" value="text;html=1;align=center;verticalAlign=middle;fontSize=14;fontColor=#1A73E8;fontStyle=1;" style="text;html=1;align=center;verticalAlign=middle;40" parent="1" vertex="1">
+          <mxGeometry x="30" y="300" width="30" height="Phase 1: Demo Parsing (internal/parser/)" as="geometry" />
+        </mxCell>
+        <mxCell id="ad0ce59e406e4957b01a2541" value="text;html=1;align=center;verticalAlign=middle;fontSize=14;fontColor=#7B1FA2;fontStyle=1;" style="text;html=1;align=center;verticalAlign=middle;390" parent="1" vertex="1">
+          <mxGeometry x="30" y="280" width="30" height="Phase 2: Replay Recording (internal/hlae/)" as="geometry" />
+        </mxCell>
+        <mxCell id="bfc4ef212d3942c3b2c12520" value="text;html=1;align=center;verticalAlign=middle;fontSize=14;fontColor=#2E7D32;fontStyle=1;" style="text;html=1;align=center;verticalAlign=middle;720" parent="1" vertex="1">
+          <mxGeometry x="30" y="280" width="30" height="Phase 3: Frame Extraction (internal/extractor/)" as="geometry" />
+        </mxCell>
+        <mxCell id="69b47461df8a4548b216d644" value="text;html=1;align=center;verticalAlign=middle;fontSize=14;fontColor=#F9A825;fontStyle=1;" style="text;html=1;align=center;verticalAlign=middle;1050" parent="1" vertex="1">
+          <mxGeometry x="30" y="280" width="30" height="Phase 4: Training Data Generation (internal/generator/)" as="geometry" />
+        </mxCell>
+        <mxCell id="f416894917b948b3a3f25c3e" value="text;html=1;align=center;verticalAlign=middle;fontSize=14;fontColor=#E65100;fontStyle=1;" style="text;html=1;align=center;verticalAlign=middle;1380" parent="1" vertex="1">
+          <mxGeometry x="30" y="200" width="30" height="Output" as="geometry" />
+        </mxCell>
+        <mxCell id="9f6ebc90701043e5910a9938" value="&lt;b&gt;CS2 Demo&lt;/b&gt;&lt;br&gt;(.dem 文件)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F0FE;strokeColor=#1A73E8;strokeWidth=2;fontSize=12;fontColor=#174EA6;" parent="1" vertex="1">
+          <mxGeometry x="40" y="90" width="160" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="c1c0bfb609b54b7f8b94ce68" value="&lt;b&gt;Demo Parser&lt;/b&gt;&lt;br&gt;&lt;hr&gt;• KillEvent&lt;br&gt;• DamageEvent&lt;br&gt;• BlindEvent&lt;br&gt;• PlayerState&lt;br&gt;• RoundInfo" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E9;strokeColor=#2E7D32;strokeWidth=2;fontSize=12;fontColor=#1B5E20;" parent="1" vertex="1">
+          <mxGeometry x="40" y="210" width="160" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="697f037413194dc89081560f" value="结构化数据&lt;br&gt;(CSV / JSON)" style="shape=note;whiteSpace=wrap;html=1;fillColor=#E8F0FE;strokeColor=#1A73E8;strokeWidth=2;fontSize=11;fontColor=#174EA6;" parent="1" vertex="1">
+          <mxGeometry x="40" y="340" width="140" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="df00464158ae4c379d7c2ec6" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;jettySize=auto;orthogonalLoop=1;strokeColor=#1A73E8;" parent="1" source="9f6ebc90701043e5910a9938" target="c1c0bfb609b54b7f8b94ce68" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="340b2563bfa4410f861e6db2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;jettySize=auto;orthogonalLoop=1;strokeColor=#1A73E8;" parent="1" source="c1c0bfb609b54b7f8b94ce68" target="697f037413194dc89081560f" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a5ed91468e79492f9dd47250" value="&lt;b&gt;VDM 指令生成&lt;/b&gt;&lt;br&gt;CSDM JSON&lt;br&gt;demo_gototick&lt;br&gt;spec_player" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#7B1FA2;strokeWidth=2;fontSize=12;fontColor=#4A148C;" parent="1" vertex="1">
+          <mxGeometry x="430" y="90" width="160" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="3fe9fcfdba5c430aad29a560" value="&lt;b&gt;HLAE 录屏&lt;/b&gt;&lt;br&gt;WGC Capture&lt;br&gt;BGRA → H.264&lt;br&gt;子进程监控" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#7B1FA2;strokeWidth=2;fontSize=12;fontColor=#4A148C;" parent="1" vertex="1">
+          <mxGeometry x="430" y="210" width="160" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="e22acf9c56f142f1a0fde560" value="POV 录像&lt;br&gt;(full_round.mp4)" style="shape=note;whiteSpace=wrap;html=1;fillColor=#E8F0FE;strokeColor=#1A73E8;strokeWidth=2;fontSize=11;fontColor=#174EA6;" parent="1" vertex="1">
+          <mxGeometry x="430" y="340" width="140" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="5e39b18a2f82402697e4dfd6" value="回合/玩家" style="edgeStyle=orthogonalEdgeStyle;rounded=0;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;jettySize=auto;orthogonalLoop=1;dashed=1;strokeColor=#7B1FA2;" parent="1" source="697f037413194dc89081560f" target="a5ed91468e79492f9dd47250" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="afc1f522495c440fb4ce2a48" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;jettySize=auto;orthogonalLoop=1;strokeColor=#7B1FA2;" parent="1" source="a5ed91468e79492f9dd47250" target="3fe9fcfdba5c430aad29a560" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c8e926c7d6234fe1bdc69cd6" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;jettySize=auto;orthogonalLoop=1;strokeColor=#7B1FA2;" parent="1" source="3fe9fcfdba5c430aad29a560" target="e22acf9c56f142f1a0fde560" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="5b659501b38248a8bc3b3ad0" value="&lt;b&gt;帧提取器&lt;/b&gt;&lt;br&gt;&lt;hr&gt;• FFmpeg 逐帧导出&lt;br&gt;• JPEG 缩放/裁剪&lt;br&gt;• 批量处理" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E9;strokeColor=#2E7D32;strokeWidth=2;fontSize=12;fontColor=#1B5E20;" parent="1" vertex="1">
+          <mxGeometry x="760" y="90" width="160" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="0841369c3818449bb9f7b5f9" value="帧序列&lt;br&gt;(frame_*.jpg)" style="shape=note;whiteSpace=wrap;html=1;fillColor=#E8F5E9;strokeColor=#2E7D32;strokeWidth=2;fontSize=11;fontColor=#1B5E20;" parent="1" vertex="1">
+          <mxGeometry x="760" y="240" width="140" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="ee695fe91566432aae038e0d" value="ffmpeg -i" style="edgeStyle=orthogonalEdgeStyle;rounded=0;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;jettySize=auto;orthogonalLoop=1;strokeColor=#2E7D32;" parent="1" source="e22acf9c56f142f1a0fde560" target="5b659501b38248a8bc3b3ad0" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="dddd734bacc0457a9ee2ddb6" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;jettySize=auto;orthogonalLoop=1;strokeColor=#2E7D32;" parent="1" source="5b659501b38248a8bc3b3ad0" target="0841369c3818449bb9f7b5f9" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="2769d04146cc4fdcb2d25a4e" value="&lt;b&gt;数据生成器&lt;/b&gt;&lt;br&gt;&lt;hr&gt;① 窗口切片 (400ms)&lt;br&gt;② 事件对齐到帧&lt;br&gt;③ 移动推断 (WASD)&lt;br&gt;④ 情境描述生成&lt;br&gt;⑤ JSON 序列化" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#F9A825;strokeWidth=2;fontSize=12;fontColor=#E65100;" parent="1" vertex="1">
+          <mxGeometry x="1090" y="90" width="160" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="3a68b1e6a8734028bd9f7f60" value="训练窗口数据&lt;br&gt;• TrainingWindow[]&lt;br&gt;• 帧路径索引&lt;br&gt;• 玩家状态&lt;br&gt;• 事件 JSON" style="shape=note;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#F9A825;strokeWidth=2;fontSize=11;fontColor=#E65100;" parent="1" vertex="1">
+          <mxGeometry x="1090" y="270" width="140" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="3dee7829fdd748278544aaac" value="帧路径" style="edgeStyle=orthogonalEdgeStyle;rounded=0;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;jettySize=auto;orthogonalLoop=1;dashed=1;strokeColor=#F9A825;" parent="1" source="0841369c3818449bb9f7b5f9" target="2769d04146cc4fdcb2d25a4e" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="7b588fd126fd4a4295cadd87" value="击杀/状态" style="edgeStyle=orthogonalEdgeStyle;rounded=0;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;jettySize=auto;orthogonalLoop=1;strokeColor=#F9A825;" parent="1" source="697f037413194dc89081560f" target="2769d04146cc4fdcb2d25a4e" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="db401ca5523549ebba2728b3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;jettySize=auto;orthogonalLoop=1;strokeColor=#F9A825;" parent="1" source="2769d04146cc4fdcb2d25a4e" target="3a68b1e6a8734028bd9f7f60" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="2084ecdc11454fa7b13cca91" value="&lt;b&gt;训练数据集&lt;/b&gt;&lt;br&gt;&lt;hr&gt;• RoundTrainingData&lt;br&gt;• demo_checksum&lt;br&gt;• windows[]&lt;br&gt;• data.json" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#F9A825;strokeWidth=2;fontSize=12;fontColor=#E65100;" parent="1" vertex="1">
+          <mxGeometry x="1420" y="90" width="160" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="ac5ddda2b5f346b5bee13c61" value="POV 回放视频&lt;br&gt;(full_round.mp4)" style="shape=note;whiteSpace=wrap;html=1;fillColor=#E8F0FE;strokeColor=#1A73E8;strokeWidth=2;fontSize=11;fontColor=#174EA6;" parent="1" vertex="1">
+          <mxGeometry x="1420" y="240" width="140" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="5266590920ef40ddba11002d" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;jettySize=auto;orthogonalLoop=1;strokeColor=#F9A825;" parent="1" source="3a68b1e6a8734028bd9f7f60" target="2084ecdc11454fa7b13cca91" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="d6d5a341d4ae439abe46c9ce" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;jettySize=auto;orthogonalLoop=1;strokeColor=#7B1FA2;" parent="1" source="e22acf9c56f142f1a0fde560" target="ac5ddda2b5f346b5bee13c61" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a3f36d7e9504491fabf17ae6" value="text;html=1;align=left;verticalAlign=middle;fontSize=14;fontColor=#3C4043;fontStyle=1;" style="text;html=1;align=center;verticalAlign=middle;40" parent="1" vertex="1">
+          <mxGeometry x="480" y="100" width="25" height="&lt;b&gt;图例&lt;/b&gt;" as="geometry" />
+        </mxCell>
+        <mxCell id="ed2c04325fa34649845e122a" value="处理模块" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E9;strokeColor=#2E7D32;strokeWidth=2;fontSize=12;fontColor=#1B5E20;" parent="1" vertex="1">
+          <mxGeometry x="40" y="510" width="120" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="c97b89c6200e4c82ba45cb5e" value="数据文件" style="shape=note;whiteSpace=wrap;html=1;fillColor=#E8F0FE;strokeColor=#1A73E8;strokeWidth=2;fontSize=11;fontColor=#174EA6;" parent="1" vertex="1">
+          <mxGeometry x="190" y="510" width="120" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="9c1f3b062dff4afcb12413a9" value="目标方向" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#F9A825;strokeWidth=2;fontSize=12;fontColor=#E65100;" parent="1" vertex="1">
+          <mxGeometry x="340" y="510" width="120" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="4d3b0341cc724a69947fd48f" value="控制/回放" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#7B1FA2;strokeWidth=2;fontSize=12;fontColor=#4A148C;" parent="1" vertex="1">
+          <mxGeometry x="490" y="510" width="120" height="35" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
